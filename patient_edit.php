@@ -193,14 +193,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
         </p>
     <?php endif; ?>
 
-    <!--NAVIGATION: access other pages-->
-    <p>
-        <a href="add_patient.php">Add Patient</a> |
-        <a href="patient_search.php">Patient Search</a> |
-        <strong>Edit Patient</strong> |
-        <a href="medication_report.php">Medication Report</a>
-    </p>
-
     <?php if ($errorMessage !== ''): ?>
         <!--selection feedback: explain when the patient ID is invalid-->
         <p role="alert"><?= escapeHtml($errorMessage) ?></p>
@@ -226,7 +218,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
             action="patient_edit.php?patient_id=<?= (int) $patient['patient_id'] ?>"
             method="post"
         >
-        <input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
             <!--first name: display the current value and limit entry to 40 characters-->
             <p>
                 <label for="first_name">First name</label>
@@ -314,14 +305,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
             </p>
 
             <!--edit controls: submit changes or return to the patient list-->
-            <button type="submit">Save changes</button>
-            <!--cancel button: return to the patient list without submitting changes-->
-            <button class="secondary"
-                type="button"
-                onclick="window.location.href='patient_search.php';"
-            >
-                Cancel
-            </button>
+            <div class="form-actions">
+                <button type="submit">Save changes</button>
+                <!--cancel button: return to the patient list without submitting changes-->
+                <button class="secondary"
+                    type="button"
+                    onclick="window.location.href='patient_search.php';"
+                >
+                    Cancel
+                </button>
+            </div>
         </form>
     <?php endif; ?>
 

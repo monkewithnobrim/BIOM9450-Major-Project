@@ -134,7 +134,7 @@ if ($errorMessage === '') {
         <h2 id="patient-search-heading">Search patients</h2>
 
         <!--search form: send the search text to this page using GET-->
-        <form action="patient_search.php" method="get">
+        <form action="patient_search.php" method="get" class="patient-search-form">
             <p>
                 <label for="search">Patient name, ID or room</label>
                 <input
@@ -148,13 +148,15 @@ if ($errorMessage === '') {
             </p>
 
             <!--search controls: submit the search or clear it and reload all patients-->
-            <button type="submit">Search</button>
-            <button class="secondary"
-                type="button"
-                onclick="window.location.href='patient_search.php';"
-            >
-                Clear search
-            </button>
+            <div class="form-actions">
+                <button type="submit">Search</button>
+                <button class="secondary"
+                    type="button"
+                    onclick="window.location.href='patient_search.php';"
+                >
+                    Clear search
+                </button>
+            </div>
 
         </form>
     </section>

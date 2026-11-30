@@ -204,49 +204,42 @@ if ($selectedPeriod !== '' && $reportError === '' && $errorMessage === '') {
     <!-- report heading: identify the purpose of the webpage -->
     <h1>Medication Report</h1>
 
-    <!--NAVIGATION: access other pages-->
-    <p>
-        <a href="add_patient.php">Add Patient</a> |
-        <a href="patient_search.php">Patient Search</a> |
-        <strong>Medication Report</strong>
-    </p>
-
     <!-- report filter section: allow users to select patients and reporting periods -->
-    <h2>Select Report Criteria</h2>
-
     <?php if ($errorMessage !== ''): ?>
         <p role="alert"><?php echo escapeHtml($errorMessage); ?></p>
     <?php else: ?>
-        <form method="GET" action="medication_report.php">
+        <form method="GET" action="medication_report.php" class="filter-bar">
             <!-- patient selection: allow users to select all patients or one patient -->
-            <label for="patient_id">Patient:</label>
-            <select name="patient_id" id="patient_id">
-                <option value="">All Patients</option>
-                <?php foreach ($patients as $patient): ?>
-                    <option
-                        value="<?php echo escapeHtml((string) $patient['patient_id']); ?>"
-                        <?php echo (string) $selectedPatient === (string) $patient['patient_id'] ? 'selected' : ''; ?>
-                    >
-                        <?php echo escapeHtml($patient['first_name'] . ' ' . $patient['last_name']); ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-
-            <br><br>
+            <div>
+                <label for="patient_id">Patient:</label>
+                <select name="patient_id" id="patient_id">
+                    <option value="">All Patients</option>
+                    <?php foreach ($patients as $patient): ?>
+                        <option
+                            value="<?php echo escapeHtml((string) $patient['patient_id']); ?>"
+                            <?php echo (string) $selectedPatient === (string) $patient['patient_id'] ? 'selected' : ''; ?>
+                        >
+                            <?php echo escapeHtml($patient['first_name'] . ' ' . $patient['last_name']); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+    
+            </div>
 
             <!-- reporting period selection: allow users to select the previous or upcoming week -->
-            <label for="report_period">Reporting Period:</label>
-            <select name="report_period" id="report_period" required>
-                <option value="">Select Reporting Period</option>
-                <option value="previous_week" <?php echo $selectedPeriod === 'previous_week' ? 'selected' : ''; ?>>
-                    Previous Week
-                </option>
-                <option value="upcoming_week" <?php echo $selectedPeriod === 'upcoming_week' ? 'selected' : ''; ?>>
-                    Upcoming Week
-                </option>
-            </select>
-
-            <br><br>
+            <div>
+                <label for="report_period">Reporting Period:</label>
+                <select name="report_period" id="report_period" required>
+                    <option value="">Select Reporting Period</option>
+                    <option value="previous_week" <?php echo $selectedPeriod === 'previous_week' ? 'selected' : ''; ?>>
+                        Previous Week
+                    </option>
+                    <option value="upcoming_week" <?php echo $selectedPeriod === 'upcoming_week' ? 'selected' : ''; ?>>
+                        Upcoming Week
+                    </option>
+                </select>
+    
+            </div>
             <button type="submit">Generate Report</button>
         </form>
     <?php endif; ?>
