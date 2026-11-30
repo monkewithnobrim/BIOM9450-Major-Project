@@ -34,7 +34,7 @@ if ($errorMessage === '') {
     try {
         //patient query: retrieve the record matching the selected ID
         $sql = 'SELECT patient_id, first_name, last_name,
-                       date_of_birth, gender, room, admission_date
+                       date_of_birth, gender, room, admission_date, photo_path
                 FROM patient
                 WHERE patient_id = ?';
 
@@ -113,7 +113,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
         $patient['admission_date'] < $patient['date_of_birth']) {
         $errors[] = 'Admission date must be on or after the date of birth.';
     }
+
+    // validate the optional replacement photo USING THE SHARED VALIDATION FUNCTION
+    $photo = $_FILES['photo'] ?? null;
+    $photoValidation = validate_photo($photo);
+    $photoExtension = null;
+
+    if ($photoValidation !== '') {
+        $errors[] = $photoValidation;
+    } elseif ($photo !== null && $photo['error'] === UPLOAD_ERR_OK) {
+        // determine the file extension from the validated image type
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($photo['tmp_name']);
+        $photoExtension = $mime === 'image/jpeg' ? 'jpg' : 'png';
+    }
 }
+
 
 //patient update: save only when the selected record and edited values are valid
 if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
@@ -121,27 +135,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
     $patient !== null &&
     $errors === []) {
 
+    // retain the existing photo unless a replacement is uploaded
+    // initialise the photograph variables
+    $photoPath = $patient['photo_path'];
+    $savedPhoto = null;
+
     try {
+    // save the replacement photo if a valid image was uploaded
+    if ($photoExtension !== null) {
+        $photoDirectory = __DIR__ . '/photos';
+
+        // check that the photos folder exists
+        if (!is_dir($photoDirectory)) {
+            throw new RuntimeException('The photos folder is missing.');
+        }
+
+        // generate a unique filename for the replacement photo
+        $filename = bin2hex(random_bytes(16)) . '.' . $photoExtension;
+        $photoPath = 'photos/' . $filename;
+        $destination = $photoDirectory . '/' . $filename;
+
+        // move the uploaded photo into the photos folder
+        if (!@move_uploaded_file($photo['tmp_name'], $destination)) {
+            throw new RuntimeException('The patient photo could not be saved.');
+        }
+
+        // remember the new file in case the database update fails
+        $savedPhoto = $destination;
+    }
         //update query: change the six editable fields for the selected patient
+        // update query: save the edited patient details and photo path
         $sql = 'UPDATE patient
                 SET first_name = ?,
                     last_name = ?,
                     date_of_birth = ?,
                     gender = ?,
                     room = ?,
-                    admission_date = ?
+                    admission_date = ?,
+                    photo_path = ?
                 WHERE patient_id = ?';
 
-        //prepared statement: bind six text values and the integer patient ID
+        // prepared statement: bind seven values and the integer patient ID
         $statement = $conn->prepare($sql);
         $statement->bind_param(
-            'ssssssi',
+            'sssssssi',
             $patient['first_name'],
             $patient['last_name'],
             $patient['date_of_birth'],
             $patient['gender'],
             $patient['room'],
             $patient['admission_date'],
+            $photoPath,
             $patientID
         );
 
@@ -161,9 +205,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
         );
         exit;
 
-    } catch (mysqli_sql_exception $error) {
-        //error handling: log technical details and retain the edited form values
+    } catch (mysqli_sql_exception | RuntimeException $error) {
+        // remove the newly uploaded photo if the patient update fails
+        if ($savedPhoto !== null && is_file($savedPhoto)) {
+            if (!@unlink($savedPhoto)) {
+                error_log('Could not remove patient photo: ' . $savedPhoto);
+            }
+        }
+
+        // log technical details for troubleshooting
         error_log('Patient update failed: ' . $error->getMessage());
+
+        // display an error message and retain the edited form values
         $errors[] = 'The patient changes could not be saved. Please try again.';
     }
 }
@@ -213,10 +266,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
             </div>
         <?php endif; ?>
 
-        <!--patient edit form: submit changes to this page while retaining the patient ID-->
+        <!--patient edit form: submit patient details and optional replacement photo-->
         <form class="patient-form"
             action="patient_edit.php?patient_id=<?= (int) $patient['patient_id'] ?>"
             method="post"
+            enctype="multipart/form-data"
         >
             <!--first name: display the current value and limit entry to 40 characters-->
             <p>
@@ -304,9 +358,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' &&
                 >
             </p>
 
+            <!--current photo: display the patient's existing photograph if available-->
+            <p>
+                <label>Current patient photo</label>
+                <?php
+                $currentPhoto = $patient['photo_path'] ?? '';
+                ?>
+                <?php if (
+                    preg_match('/^photos\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png)$/i', $currentPhoto) &&
+                    is_file(__DIR__ . '/' . $currentPhoto)
+                ): ?>
+                    <img
+                        src="<?= escapeHtml($currentPhoto) ?>"
+                        alt="Current patient photo"
+                        width="120"
+                    >
+                <?php else: ?>
+                    <span>No photo available</span>
+                <?php endif; ?>
+            </p>
+
+            <!--replacement photo: allow the practitioner to optionally update the existing photograph-->
+            <p>
+                <label for="photo">Change patient photo (optional)</label>
+                <input
+                    type="file"
+                    id="photo"
+                    name="photo"
+                    accept="image/jpeg,image/png"
+                    aria-describedby="photo_hint"
+                >
+                <small id="photo_hint">
+                    Leave empty to retain the current photo. JPG or PNG, maximum 2 MB.
+                    <?php if ($errors !== []): ?>
+                        Please select your replacement photo again if required.
+                    <?php endif; ?>
+                </small>
+            </p>
+
             <!--edit controls: submit changes or return to the patient list-->
             <div class="form-actions">
                 <button type="submit">Save changes</button>
+
                 <!--cancel button: return to the patient list without submitting changes-->
                 <button class="secondary"
                     type="button"
