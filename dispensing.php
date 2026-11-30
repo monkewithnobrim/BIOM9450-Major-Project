@@ -121,16 +121,17 @@ if (!$error) {
 
         // retrieves the patient's photo path or defaults to an empty string
         $photoPath = $patient['photo_path'] ?? '';
-        // checks that the photo path matches the permitted folder and filename format
+        // checks that the photo path is within the photos folder
+        // only allows filenames containing letters, numbers, underscores, periods and hyphens
         // only allows jpg, jpeg and png files
-        if (preg_match('~^(photos|patient_photos)/[A-Za-z0-9_.-]+\.(jpg|jpeg|png)$~i', $photoPath)) {
-            // get the absolute path of the photo file -> returns false is fails
+        if (preg_match('~^photos/[A-Za-z0-9_.-]+\.(jpg|jpeg|png)$~i', $photoPath)) {
             $photoFile = realpath(__DIR__ . '/' . $photoPath);
             // get the directory/folder name that the photo is inside
             $photoFolder = realpath(__DIR__ . '/' . dirname($photoPath));
             // checks that the photo file path and folder path exists
             // checks that the photo is inside the folder
             // checks that the photo path is a file rather than a directory
+            // condition set to true if all conditions are met
             $photoAvailable = $photoFile !== false &&
                 $photoFolder !== false &&
                 dirname($photoFile) === $photoFolder &&

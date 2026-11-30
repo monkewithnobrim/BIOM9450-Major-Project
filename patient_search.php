@@ -6,6 +6,7 @@ require_once __DIR__ . '/validation.php';
 
 //patient list setup: start with no records and no error message
 $patients = [];
+$statement = null;
 $errorMessage = '';
 
 //search input: read the submitted search text and remove surrounding spaces
@@ -77,7 +78,7 @@ if ($errorMessage === '') {
         //query cleanup: release the result after reading the records
         $result->free();
 
-        if ($search !== '') {
+        if ($statement instanceof mysqli_stmt) {
             $statement->close();
         }
 
@@ -123,11 +124,6 @@ if ($errorMessage === '') {
         <!--temporary check: show how many patient records were retrieved-->
         <p>Patient records loaded: <?= count($patients) ?></p>
     <?php endif; ?>
-
-    <!--NAVIGATION: access other pages-->
-    <p>
-        <a class="button" href="add_patient.php">Add patient</a>
-    </p>
 
     <!--SEARCH PATIENT section: collect a name, patient ID or room to search for-->
     <section aria-labelledby="patient-search-heading">
@@ -221,7 +217,6 @@ if ($errorMessage === '') {
                                     //allowed folders: support preloaded photos and photos uploaded through the form
                                     $photoFolders = [
                                         realpath(__DIR__ . '/photos'),
-                                        realpath(__DIR__ . '/patient_photos'),
                                     ];
 
                                     //file validation: accept existing image files directly inside an allowed folder
