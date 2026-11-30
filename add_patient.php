@@ -223,7 +223,6 @@ if ($formSubmitted && $errors === []) {
     
     <!--start the patient entry form-->
     <form class="patient-form" method="post" enctype="multipart/form-data">
-        <input type="hidden" name="csrf" value="<?= h(csrf_token()) ?>">
 
         <!--first name: name must meet requirements of maximum 40 characters -->
         <!--value redisplays the submitted first name after a validation error-->
@@ -333,10 +332,11 @@ if ($formSubmitted && $errors === []) {
         </p>
 
         <!--submit all the fields above-->
-        <button type="submit">Add patient</button>
+        <div class="form-actions">
+            <button type="submit">Add patient</button>
+        </div>
     </form>
 
     <?php require __DIR__ . '/footer.php'; ?>
 </body>
 </html>
-
