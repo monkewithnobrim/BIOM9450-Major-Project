@@ -20,7 +20,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // retrieve the submitted POST information
-// get medication admin id -> filter_var php function: validate if integer
+// $post: php superglobal associative array that contains data submitted to the server through an http POST
+// ?? null: if admin_id exists and is not NULL get its value --> otherwise use NULL
+// filter_var php function: validate if integer (boolean function)
+// get medication admin id
 $adminId = filter_var($_POST['admin_id'] ?? null, FILTER_VALIDATE_INT);
 // get patient id -> null if empty
 $patientId = filter_var($_POST['patient_id'] ?? null, FILTER_VALIDATE_INT);
@@ -38,6 +41,7 @@ $notes = is_string($_POST['notes'] ?? null) ? trim($_POST['notes']) : '';
 $rounds = ['morning', 'afternoon', 'evening'];
 $statuses = ['given', 'refused', 'fasting', 'no stock', 'ceased'];
 // building the html url based on the selections of the user for them to be redirect to later
+// http_build_query: converts and array into a url encoded query string
 $url = 'dispensing.php?' . http_build_query([
     'date' => $date,
     'round' => $viewRound,
@@ -62,7 +66,7 @@ if (
 ) {
     // invalide submission -> error message displayed
     $_SESSION['round_message'] = 'Invalid outcome or schedule. Nothing was saved.';
-    // redirects the user back to dispensing.php but with the previous date, round and patient
+    // redirects the user back to dispensing.php but with the previous date, round and patient - helper function
     redirect_to($url);
 }
 
@@ -81,6 +85,7 @@ try {
     // ? acts as a placeholder
     $stmt = $conn->prepare(
         // update: modify medication admin table
+        // join: medication admin with order table using order id
         // set: what columns to update
         // nullif: compares 2 values and if they are equal return null -> storing notes
         // where: which records can be updated -> and: every condition must be satisfied
