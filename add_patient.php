@@ -1,10 +1,12 @@
 <?php
 //this loads and executes the auth.php file 
 //which is responsible for all the authentication related funcitons
+
 //require_once loads and executes another PHP file once per request
 //_DIR_ returns the absolute directory pth of the current PHP file
 //. joins two strongs together
 require_once __DIR__ . '/auth.php';
+
 //sets default time zone used by PHP's date and time functions
 date_default_timezone_set('Australia/Sydney');
 
@@ -261,21 +263,26 @@ if ($formSubmitted && $errors === []) { // if statement checks that all validati
 <head> <!--Begins the section containing information and configuration about the 
     webpage. contains information such as the browser tab title, stylesheet and character encoding. It does not contain the main visible webpage content.-->
     <meta charset="utf-8">
+
     <!--this is the title shown in the browser tab-->
     <title>Add patient</title>
+
     <!--Connects the HTML webpage to the external CSS stylesheet.-->
     <link rel="stylesheet" href="style.css">
+
     <!--configure the viewport, Helps the webpage display correctly on devices with different screen sizes-->
     <!--Specifies that this setting relates to the visible webpage area-->
     <!--content	= Contains the viewport settings-->
     <!--width=device-width = Sets the viewport width to match the device's screen width-->
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
 </head> <!--Marks the end of the webpage's configuration section-->
 
 <!--Begins the section containing the visible webpage content-->
 <!--Class = Assigns a CSS class to an HTML element-->
 <!--"patient-form-page"	Name of the CSS class assigned to the body-->
 <body class="patient-form-page">
+
     <!--includes the shared header from the shared header.php file-->
     <!-- <php opens a PHP block--> 
     <!--require Loads and executes another PHP file-->
@@ -410,7 +417,7 @@ if ($formSubmitted && $errors === []) { // if statement checks that all validati
         <!--value redisplays the submitted room-->
         <p>
             <label for="room">Room</label> <!--creates the room label-->
-            <!--create the room label-->
+            <!--creates a text input for the room-->
             <input
                 type="text"
                 id="room"
@@ -425,6 +432,7 @@ if ($formSubmitted && $errors === []) { // if statement checks that all validati
         <!--value redisplays the submitted admission date-->
         <p>
             <label for="admission_date">Admission date</label>
+            <!--the type=date creates an input field that provides a calendar picker for selecting a date-->
             <input
                 type="date"
                 id="admission_date"
@@ -434,10 +442,12 @@ if ($formSubmitted && $errors === []) { // if statement checks that all validati
             >
         </p>
 
-        <!--photo: optional file picker for JPEG or PNG images -->
+        <!--OPTIONAL PHOTO INPUT: optional file picker for JPEG or PNG images -->
         <!--browsers require the user to select the photo again after submission-->
         <p>
+            <!--creates the photograph label-->
             <label for="photo">Patient photo (optional)</label>
+            <!--creates an input field that allows the practitioner to select a file from their computer-->
             <input
                 type="file"
                 id="photo"
@@ -446,7 +456,11 @@ if ($formSubmitted && $errors === []) { // if statement checks that all validati
                 aria-describedby="photo_hint"
             >
             <small id="photo_hint">
-                <?php if ($errors !== []): ?>
+                <!--checks whether the $errors array contains any error messages-->
+                <!--If the errors array is not empty, the following reminder message is displayed-->
+                <!--this message will appear when tring to submit incorrect info in other fields, 
+                since photo cant be retained this small message will pop up-->
+                <?php if ($errors !== []): ?> 
                     If you need to correct an error, select your photo again.
                 <?php endif; ?>
             </small>
@@ -454,10 +468,12 @@ if ($formSubmitted && $errors === []) { // if statement checks that all validati
 
         <!--submit all the fields above-->
         <div class="form-actions">
+            <!--creates the clickable submit button-->
             <button type="submit">Add patient</button>
         </div>
     </form>
-
+    
+    <!--include the shared footer from footer.php-->
     <?php require __DIR__ . '/footer.php'; ?>
 </body>
 </html>
