@@ -1,11 +1,14 @@
-// helper function: sends a request to a PHP page
+// script.js: handles medication outcome records using ajax to update the information without reloading the entire page
+
+// helper function: sends a http request to a PHP page
 // url is the destination of the request
 // options contains additional request settings
+// returns a promise which updates later with the results
 async function requestPage(url, options = {}) {
     // sends an http request to the specified url using fetch
     // await waits for the server to respond before continuing
     const response = await fetch(url, {
-        ...options,                     // additional request settings
+        ...options,                     // additional request settings - variable passed through
         credentials: 'same-origin',     // session cookies for requests to the same website
         cache: 'no-store'               // prevents the browser from using or storing a cached response
     });

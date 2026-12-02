@@ -1,4 +1,6 @@
 <?php
+// session.php: initialise and configure php sessions and provides helper functions
+
 // check to see if a session has been started using php function: returns the current session status
 // options: disabled, none and active
 if (session_status() === PHP_SESSION_NONE) {
@@ -25,6 +27,7 @@ header('Cache-Control: no-store');
 // example: when special characters like ' is entered by the user it is treated as ordinary text than it being part of the html syntax
 function h($value) {
     // using the php function to convert special html characters into html entities
+    // advantage: easier to read and customise later if needed
     // converting the value into a string so it is processed as text
     // ent_quotes: converts both single and double quotation marks
     // en_sub: replaces invalid character sequences

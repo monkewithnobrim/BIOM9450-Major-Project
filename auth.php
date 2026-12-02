@@ -1,4 +1,8 @@
 <?php
+// auth.php: ensures that only authorised users can access the website and enforces the 30 mins timeout
+// directly stops users from entering a page into the url and be taken there
+// provides overall security to each page
+
 // loads the session functionality
 // if this file does not load execution stops
 require_once __DIR__ . '/session.php';

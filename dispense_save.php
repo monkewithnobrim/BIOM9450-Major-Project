@@ -1,12 +1,19 @@
 <?php
+// dispensing_save.php: processes, validates and save medication administration outcomes into the database on the server side
+// gets the submitted data form from dispsensing.php and performs server slide validation to ensure submitted information is acceptable
+// update the database with the submitted data form using the prepared sql statement
+// handles automatic emails for medication refusal calling the functions defined in send_email.php
+
 // loads the auth functionality to ensure the user is logged in
 require_once __DIR__ . '/auth.php';
 // connecting to the medication db
 require_once __DIR__ . '/db.php';
 // loads validation functions
 require_once __DIR__ . '/validation.php';
+// loads the automatic email function
+require_once __DIR__ . '/send_email.php';
 
-// check if the request was sent as POST
+// check if the request was sent as POST - processes the correct files
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);        // incorrect method used error
     exit('POST required.');         // error message
@@ -30,7 +37,7 @@ $notes = is_string($_POST['notes'] ?? null) ? trim($_POST['notes']) : '';
 // defining valid round and status
 $rounds = ['morning', 'afternoon', 'evening'];
 $statuses = ['given', 'refused', 'fasting', 'no stock', 'ceased'];
-// building the html url based on the selections of the user
+// building the html url based on the selections of the user for them to be redirect to later
 $url = 'dispensing.php?' . http_build_query([
     'date' => $date,
     'round' => $viewRound,
@@ -108,9 +115,8 @@ catch (mysqli_sql_exception $e) {
     $_SESSION['round_message'] = 'Unable to save outcome. Check the record before retrying.';
 }
 
-// if medication was refused and recorded/saved
+// if medication was refused as refused
 if ($saved && $status === 'refused') {
-    $_SESSION['round_warning'] = 'Refusal recorded. Please review and send the notification to the facility director.';
     try {
         // get the email from the administrator account -> limit 1: query to only return one row
         $result = $conn->query("SELECT email FROM practitioner WHERE username = 'admin' AND role = 'administrator' LIMIT 1");
@@ -131,18 +137,31 @@ if ($saved && $status === 'refused') {
                 'Scheduled date: ' . $date . "\r\n" .
                 'Round: ' . ucfirst($round) . "\r\n";
 
-            // generate the mailto hyperlink with the directors email for html
-            // rawurlencode: converts the subject and body into a url compatible format
-            $_SESSION['round_mailto'] = 'mailto:' . $director .
-                '?subject=' . rawurlencode($subject) .
-                '&body=' . rawurlencode($body);
+            // attempt automatic email sending after the refusal has been saved
+            // using helper function in send_email.php
+            if (send_refusal_email($director, $subject, $body, $config)) {
+                // if successful record message to be displayed
+                $_SESSION['round_message'] = 'Refusal recorded. Notification sent to the facility director.';
+            } // otherwise auto email failed record failed message to be displayed
+            else {
+                // keep the saved refusal and provide a manual fallback if sending fails
+                $_SESSION['round_warning'] = 'Refusal recorded. Automatic email notification could not be confirmed.';
+                // fall back to manually send email
+                // rawurlencode(): php function to encode characters and spaces in the url
+                $_SESSION['round_mailto'] = 'mailto:' . $director .
+                    '?subject=' . rawurlencode($subject) .
+                    '&body=' . rawurlencode($body);
+            }
         } else {
-            $_SESSION['round_warning'] = 'Refusal recorded. The director email address is missing or invalid. Please notify the director manually.';
+            // handles invalid director email
+            $_SESSION['round_warning'] = 'Refusal recorded. The director email address is missing or invalid.';
         }
     }
-    // handles db errors when getting email
+    // handles db errors when getting director's email
     catch (mysqli_sql_exception $e) {
-        // record technical db error (php side)
+        // record the error message
+        // $e: exception object with error information
+        // getmessage(): gets the error message within the object
         error_log('Director email lookup failed: ' . $e->getMessage());
         // store error message to be displayed
         $_SESSION['round_warning'] = 'Refusal recorded. Unable to retrieve the director email address. Please notify the director manually.';

@@ -1,4 +1,8 @@
 <?php
+// index.php: provides the homepage for the website
+// it displays an overview/ states of the database (registered residents, scheduled medication doses and pending does)
+// query patients and medications to be displayed in the homepage
+
 // loads the auth functionality to ensure the user is logged in
 require_once __DIR__ . '/auth.php';
 // connecting to the medication db
@@ -11,12 +15,7 @@ $patientsCount = $conn->query('SELECT COUNT(*) AS total FROM patient')->fetch_as
 // count: total number of schedule medication does
 // sum: counts the nummber of pending does
 // coalesce: returns 0 if sum is null
-$counts = $conn->query("
-    SELECT
-        COUNT(*) AS total,
-        COALESCE(SUM(status = 'pending'), 0) AS pending
-    FROM medication_administration
-")->fetch_assoc();
+$counts = $conn->query(" SELECT COUNT(*) AS total, COALESCE(SUM(status = 'pending'), 0) AS pending FROM medication_administration")->fetch_assoc();
 ?>
 <!-- html code for the homepage -->
 <!doctype html>
