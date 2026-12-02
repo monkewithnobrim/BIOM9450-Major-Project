@@ -1,4 +1,6 @@
 <?php
+// header.php: provides a header and navigation bar across all pages
+
 // loads the auth functionality to ensure the user is logged in
 require_once __DIR__ . '/auth.php';
 
@@ -50,6 +52,7 @@ $navLinks = [
            <?php
            // checks if the navigation link matches the current page
            // global variable that gets the path of the php script being executed
+           // basename(): php function that gets the filename of a path
            if (basename($_SERVER['SCRIPT_NAME']) === $url) {
                 // insert this into the html -> otherwise no tag is inserted
                 // style will make it so that the background is grey

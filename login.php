@@ -1,4 +1,8 @@
 <?php
+// login.php: provides interface for user to login and authenticates users by verifying their username and password with the database and starting a php session if correct
+// retrieves the users information through POST request and validates the format
+// prepares an sql statement to get user's stored info to verify it against the info entered by the user
+
 // loads the auth functionality to ensure the user is logged in
 require_once __DIR__ . '/session.php';
 // connecting to the medication db

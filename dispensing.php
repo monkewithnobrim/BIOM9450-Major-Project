@@ -1,4 +1,9 @@
 <?php
+// dispensing.php: provides an interface for practitioners to review and record medication
+// retrieves the information provided by the user and validates
+// using the valid parameters to query the sever for the information (patients and their medications) to be displayed
+// allowing pending medications to be administered and record outcomes using dispense_save.php -- get the information for the form
+
 // loads the auth functionality to ensure the user is logged in
 require_once __DIR__ . '/auth.php';
 // connecting to the medication db
@@ -6,6 +11,7 @@ require_once __DIR__ . '/db.php';
 // loads validation functions
 require_once __DIR__ . '/validation.php';
 
+// establishing permitted values
 // array containing the available medication round options
 $rounds = ['all', 'morning', 'afternoon', 'evening'];
 // array containing the valid medication administration outcomes
@@ -19,7 +25,7 @@ $round = is_string($_GET['round'] ?? null) ? $_GET['round'] : 'all';
 // gets the selected patient id from the url and validates it as an integer
 // defaults to 0 if no valid patient id is provided
 $patientId = filter_var($_GET['patient_id'] ?? 0, FILTER_VALIDATE_INT) ?: 0;
-// validates the selected date and medication round using the validation functions
+// validates the selected date and medication round using the validation functions using functions from validation.php
 // stores the first validation error returned by either function
 $error = validate_date($date, 'Date', true) ?: validate_in_list($round, $rounds, 'round');
 

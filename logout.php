@@ -1,4 +1,6 @@
 <?php
+// logout.php: provides interface for user to logout and clear their session data
+
 // loads the auth functionality to ensure the user is logged in
 require_once __DIR__ . '/auth.php';
 
